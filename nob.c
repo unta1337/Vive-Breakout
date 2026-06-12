@@ -28,7 +28,7 @@ bool build_project(void)
 #if defined(_WIN32)
 #  if defined(_MSC_VER)
     // MSVC compiler on Windows
-    nob_cmd_append(&cmd, "cl.exe", "/Febuild/breakout.exe");
+    nob_cmd_append(&cmd, "cl.exe", "/MD", "/Febuild/breakout.exe");
     nob_cmd_append(&cmd, "/Iinclude", nob_temp_sprintf("/I%s/include", RAYLIB_PATH));
     nob_cmd_append(&cmd, "src/main.c", "src/player.c", "src/ball.c", "src/brick.c", "src/utils.c");
     nob_cmd_append(&cmd, "/link", nob_temp_sprintf("/LIBPATH:%s/lib", RAYLIB_PATH), "raylib.lib", "opengl32.lib", "gdi32.lib", "winmm.lib", "user32.lib", "shell32.lib");
