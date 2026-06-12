@@ -1,15 +1,29 @@
 #include "raylib.h"
+#include "player.h"
+
+#define SCREEN_WIDTH 800
+#define SCREEN_HEIGHT 600
 
 int main(void)
 {
-    InitWindow(800, 450, "raylib example - basic window");
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Vive Breakout");
+    SetTargetFPS(60);
 
-    while (!WindowShouldClose()) {
+    Color backgroundColor = { 0x18, 0x18, 0x18, 0xFF };
+
+    Player player;
+    PlayerInit(&player, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+    while (!WindowShouldClose() && !IsKeyPressed(KEY_Q)) {
+        float deltaTime = GetFrameTime();
+
+        // Update
+        PlayerUpdate(&player, SCREEN_WIDTH, deltaTime);
+
+        // Draw
         BeginDrawing();
-
-        ClearBackground(RAYWHITE);
-        DrawText("Congrats! You created your first window!", 190, 200, 20, LIGHTGRAY);
-
+        ClearBackground(backgroundColor);
+        PlayerDraw(&player);
         EndDrawing();
     }
 

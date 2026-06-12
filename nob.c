@@ -12,12 +12,12 @@ bool build_project(void)
 
     Nob_Cmd cmd = {0};
 
-    nob_cmd_append(&cmd, "clang", "-Wall", "-Wextra", "-std=c99");
-    nob_cmd_append(&cmd, "-o", EXE_PATH, "src/main.c");
+    nob_cmd_append(&cmd, "clang", "-Wall", "-Wextra", "-std=c99", "-Iinclude");
+    nob_cmd_append(&cmd, "-o", EXE_PATH, "src/main.c", "src/player.c");
     
-    // Use the bundled macOS raylib in thridparty/raylib-6.0_macos
-    nob_cmd_append(&cmd, "-Ithridparty/raylib-6.0_macos/include");
-    nob_cmd_append(&cmd, "thridparty/raylib-6.0_macos/lib/libraylib.a");
+    // Use the bundled macOS raylib in thirdparty/raylib-6.0_macos
+    nob_cmd_append(&cmd, "-Ithirdparty/raylib-6.0_macos/include");
+    nob_cmd_append(&cmd, "thirdparty/raylib-6.0_macos/lib/libraylib.a");
     
     // macOS Framework dependencies
     nob_cmd_append(&cmd, "-framework", "CoreVideo");
@@ -37,6 +37,7 @@ void print_usage(const char *program_name)
     nob_log(NOB_INFO, "  build      Compile the project (default)");
     nob_log(NOB_INFO, "  run        Compile and run the project");
     nob_log(NOB_INFO, "  clean      Clean up build artifacts");
+    nob_log(NOB_INFO, "  tags       Generate tag files using ctags");
 }
 
 int main(int argc, char **argv)
@@ -83,6 +84,18 @@ int main(int argc, char **argv)
         nob_delete_file(EXE_PATH);
         nob_delete_file("build");
         nob_log(NOB_INFO, "Clean complete.");
+    } else if (strcmp(subcommand, "tags") == 0) {
+        nob_log(NOB_INFO, "--- Generating tag files ---");
+        Nob_Cmd tags_cmd = {0};
+        // TODO: Make it just `ctags` and not the full path.
+        nob_cmd_append(&tags_cmd, "/opt/homebrew/Cellar/universal-ctags/6.2.1/bin/ctags", "-R", "src", "include", "thirdparty/raylib-6.0_macos/include");
+        if (!nob_cmd_run(&tags_cmd)) {
+            nob_log(NOB_ERROR, "Failed to run ctags. Make sure universal-ctags is installed.");
+            nob_cmd_free(tags_cmd);
+            return 1;
+        }
+        nob_cmd_free(tags_cmd);
+        nob_log(NOB_INFO, "Tags generated successfully!");
     } else {
         nob_log(NOB_ERROR, "Unknown subcommand: %s", subcommand);
         print_usage(program_name);

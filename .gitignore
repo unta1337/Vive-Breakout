@@ -1,0 +1,16 @@
+# Build directory
+build/
+
+# Compiled build tool binaries (nob.h)
+nob
+nob.exe
+nob.old
+
+# macOS metadata
+.DS_Store
+
+# Editor configurations and ctag files
+.vimrc
+.exrc
+.nvimrc
+tags
