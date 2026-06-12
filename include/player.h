@@ -6,15 +6,15 @@
 typedef struct {
     Vector2 position;
     Vector2 size;
-    float speed;
+    double speed;
     Color color;
 } Player;
 
 // Initializes the player paddle at the bottom-center of the screen
-void PlayerInit(Player *player, float screenWidth, float screenHeight);
+void PlayerInit(Player *player, double screenWidth, double screenHeight);
 
 // Updates player position based on user input (Left/Right arrow keys or A/D keys)
-void PlayerUpdate(Player *player, float screenWidth, float deltaTime);
+void PlayerUpdate(Player *player, double screenWidth, double deltaTime);
 
 // Draws the player paddle on the screen
 void PlayerDraw(const Player *player);
