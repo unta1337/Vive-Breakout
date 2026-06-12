@@ -25,6 +25,9 @@ void BallUpdate(Ball *ball, float screenWidth, float screenHeight, float deltaTi
 // Checks and handles collision with the player paddle
 void BallCollideWithPaddle(Ball *ball, const Player *player);
 
+// Draws the predicted trajectory of the ball (including reflections)
+void BallDrawTrajectory(const Ball *ball, const Player *player, float screenWidth, float screenHeight);
+
 // Draws the ball if it is active
 void BallDraw(const Ball *ball);
 

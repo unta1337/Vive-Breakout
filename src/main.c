@@ -18,6 +18,8 @@ int main(void)
     Ball ball;
     BallInit(&ball, SCREEN_WIDTH, SCREEN_HEIGHT);
 
+    bool showTrajectory = false;
+
     while (!WindowShouldClose() && !IsKeyPressed(KEY_Q)) {
         float deltaTime = GetFrameTime();
 
@@ -26,6 +28,10 @@ int main(void)
 
         if (IsKeyPressed(KEY_SPACE) && !ball.active) {
             BallLaunch(&ball, &player);
+        }
+
+        if (IsKeyPressed(KEY_T)) {
+            showTrajectory = !showTrajectory;
         }
 
         BallUpdate(&ball, SCREEN_WIDTH, SCREEN_HEIGHT, deltaTime);
@@ -37,6 +43,11 @@ int main(void)
         BeginDrawing();
         ClearBackground(backgroundColor);
         PlayerDraw(&player);
+        
+        if (showTrajectory) {
+            BallDrawTrajectory(&ball, &player, SCREEN_WIDTH, SCREEN_HEIGHT);
+        }
+        
         BallDraw(&ball);
         EndDrawing();
     }
