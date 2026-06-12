@@ -1,7 +1,20 @@
 #define NOB_IMPLEMENTATION
 #include "nob.h"
 
-#define EXE_PATH "build/breakout"
+#if defined(_WIN32)
+#  define EXE_PATH "build\\breakout.exe"
+#  if defined(_M_ARM64)
+#    define RAYLIB_PATH "thirdparty/raylib-6.0_winarm64_msvc16"
+#  else
+#    define RAYLIB_PATH "thirdparty/raylib-6.0_win64_msvc16"
+#  endif
+#elif defined(__APPLE__)
+#  define EXE_PATH "build/breakout"
+#  define RAYLIB_PATH "thirdparty/raylib-6.0_macos"
+#else
+#  define EXE_PATH "build/breakout"
+#  define RAYLIB_PATH "thirdparty/raylib-6.0_linux_amd64"
+#endif
 
 bool build_project(void)
 {
@@ -12,18 +25,45 @@ bool build_project(void)
 
     Nob_Cmd cmd = {0};
 
+#if defined(_WIN32)
+#  if defined(_MSC_VER)
+    // MSVC compiler on Windows
+    nob_cmd_append(&cmd, "cl.exe", "/Febuild/breakout.exe");
+    nob_cmd_append(&cmd, "/Iinclude", nob_temp_sprintf("/I%s/include", RAYLIB_PATH));
+    nob_cmd_append(&cmd, "src/main.c", "src/player.c", "src/ball.c", "src/brick.c", "src/utils.c");
+    nob_cmd_append(&cmd, "/link", nob_temp_sprintf("/LIBPATH:%s/lib", RAYLIB_PATH), "raylib.lib", "opengl32.lib", "gdi32.lib", "winmm.lib", "user32.lib", "shell32.lib");
+#  else
+    // GCC/Clang on Windows (e.g. MinGW)
+    nob_cmd_append(&cmd, "gcc", "-Wall", "-Wextra", "-std=c99", "-Iinclude");
+    nob_cmd_append(&cmd, "-o", "build/breakout.exe");
+    nob_cmd_append(&cmd, "src/main.c", "src/player.c", "src/ball.c", "src/brick.c", "src/utils.c");
+    nob_cmd_append(&cmd, nob_temp_sprintf("-I%s/include", RAYLIB_PATH), nob_temp_sprintf("-L%s/lib", RAYLIB_PATH));
+    nob_cmd_append(&cmd, "-lraylib", "-lopengl32", "-lgdi32", "-lwinmm", "-luser32", "-lshell32");
+#  endif
+#elif defined(__APPLE__)
+    // macOS (Clang/GCC)
     nob_cmd_append(&cmd, "clang", "-Wall", "-Wextra", "-std=c99", "-Iinclude");
-    nob_cmd_append(&cmd, "-o", EXE_PATH, "src/main.c", "src/player.c", "src/ball.c", "src/brick.c", "src/utils.c");
-    
+    nob_cmd_append(&cmd, "-o", EXE_PATH);
+    nob_cmd_append(&cmd, "src/main.c", "src/player.c", "src/ball.c", "src/brick.c", "src/utils.c");
     // Use the bundled macOS raylib in thirdparty/raylib-6.0_macos
-    nob_cmd_append(&cmd, "-Ithirdparty/raylib-6.0_macos/include");
-    nob_cmd_append(&cmd, "thirdparty/raylib-6.0_macos/lib/libraylib.a");
-    
+    nob_cmd_append(&cmd, nob_temp_sprintf("-I%s/include", RAYLIB_PATH));
+    nob_cmd_append(&cmd, nob_temp_sprintf("%s/lib/libraylib.a", RAYLIB_PATH));
     // macOS Framework dependencies
     nob_cmd_append(&cmd, "-framework", "CoreVideo");
     nob_cmd_append(&cmd, "-framework", "IOKit");
     nob_cmd_append(&cmd, "-framework", "Cocoa");
     nob_cmd_append(&cmd, "-framework", "OpenGL");
+#else
+    // Linux (GCC/Clang)
+    nob_cmd_append(&cmd, "cc", "-Wall", "-Wextra", "-std=c99", "-Iinclude");
+    nob_cmd_append(&cmd, "-o", EXE_PATH);
+    nob_cmd_append(&cmd, "src/main.c", "src/player.c", "src/ball.c", "src/brick.c", "src/utils.c");
+    // Use the bundled Linux raylib in thirdparty/raylib-6.0_linux_amd64
+    nob_cmd_append(&cmd, nob_temp_sprintf("-I%s/include", RAYLIB_PATH));
+    nob_cmd_append(&cmd, nob_temp_sprintf("%s/lib/libraylib.a", RAYLIB_PATH));
+    // Link against standard dependencies
+    nob_cmd_append(&cmd, "-lGL", "-lm", "-lpthread", "-ldl", "-lrt");
+#endif
 
     bool success = nob_cmd_run(&cmd);
     nob_cmd_free(cmd);
@@ -88,7 +128,7 @@ int main(int argc, char **argv)
         nob_log(NOB_INFO, "--- Generating tag files ---");
         Nob_Cmd tags_cmd = {0};
         // TODO: Make it just `ctags` and not the full path.
-        nob_cmd_append(&tags_cmd, "/opt/homebrew/Cellar/universal-ctags/6.2.1/bin/ctags", "-R", "src", "include", "thirdparty/raylib-6.0_macos/include");
+        nob_cmd_append(&tags_cmd, "/opt/homebrew/Cellar/universal-ctags/6.2.1/bin/ctags", "-R", "src", "include", nob_temp_sprintf("%s/include", RAYLIB_PATH));
         if (!nob_cmd_run(&tags_cmd)) {
             nob_log(NOB_ERROR, "Failed to run ctags. Make sure universal-ctags is installed.");
             nob_cmd_free(tags_cmd);
