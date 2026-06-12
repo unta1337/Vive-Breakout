@@ -62,7 +62,7 @@ bool build_project(void)
     nob_cmd_append(&cmd, nob_temp_sprintf("-I%s/include", RAYLIB_PATH));
     nob_cmd_append(&cmd, nob_temp_sprintf("%s/lib/libraylib.a", RAYLIB_PATH));
     // Link against standard dependencies
-    nob_cmd_append(&cmd, "-lGL", "-lm", "-lpthread", "-ldl", "-lrt");
+    nob_cmd_append(&cmd, "-lGL", "-lm", "-lpthread", "-ldl", "-lrt", "-lX11");
 #endif
 
     bool success = nob_cmd_run(&cmd);
