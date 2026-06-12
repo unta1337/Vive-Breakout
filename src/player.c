@@ -7,7 +7,7 @@ void PlayerInit(Player *player, float screenWidth, float screenHeight)
         (screenWidth - player->size.x) / 2.0f, 
         screenHeight - player->size.y - 50.0f 
     };
-    player->speed = 500.0f;
+    player->speed = 1280.0f;
     player->color = WHITE;
 }
 

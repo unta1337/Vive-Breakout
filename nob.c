@@ -13,7 +13,7 @@ bool build_project(void)
     Nob_Cmd cmd = {0};
 
     nob_cmd_append(&cmd, "clang", "-Wall", "-Wextra", "-std=c99", "-Iinclude");
-    nob_cmd_append(&cmd, "-o", EXE_PATH, "src/main.c", "src/player.c");
+    nob_cmd_append(&cmd, "-o", EXE_PATH, "src/main.c", "src/player.c", "src/ball.c");
     
     // Use the bundled macOS raylib in thirdparty/raylib-6.0_macos
     nob_cmd_append(&cmd, "-Ithirdparty/raylib-6.0_macos/include");
